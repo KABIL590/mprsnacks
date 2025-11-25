@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MPR Snacks — Kovilpatti</title>
+<style>
+  :root {
+    --brand-yellow: #ffd400;
+    --brand-red: #d32b00;
+    --brand-orange: #ff6f00;
+    --text: #2b2b2b;
+    --muted: #6b6b6b;
+    --card: #fffaf0;
+    --bg: #fff8e6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; padding:0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  
+  /* --- Responsive Layout (Compact for Mobile & Laptop) --- */
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 20px;
+    background: linear-gradient(90deg, var(--brand-orange), #ffb74d);
+    color: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    position: sticky; top: 0; z-index: 100;
+  }
+  header img.logo { height: 50px; border-radius: 8px; background: white; padding: 4px; }
+  header .title { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+  header .subtitle { font-size: 12px; opacity: 0.95; display: block; }
+  header .contact { margin-left: auto; font-weight: 700; font-size: 14px; }
+  header .contact a { color: white; text-decoration: none; }
+  
+  main {
+    max-width: 1200px; margin: 20px auto; padding: 0 16px;
+    display: grid; 
+    grid-template-columns: 1fr 380px; /* Laptop View */
+    gap: 20px;
+  }
+
+  /* Mobile Optimization */
+  @media (max-width: 850px) {
+    main { grid-template-columns: 1fr; } /* Stack vertically on phone */
+    header .subtitle { display: none; } /* Hide subtitle to save space */
+    header { padding: 10px 14px; }
+    header .title { font-size: 18px; }
+    .hero { flex-direction: column; text-align: center; }
+    .hero img { margin: 0 auto; }
+  }
+
+  /* --- Components --- */
+  .card {
+    background: var(--card); border-radius: 12px; padding: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px;
+  }
+  .hidden { display: none !important; }
+  
+  /* Hero & Products */
+  .hero {
+    display: flex; gap: 14px; align-items: center; padding: 16px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(255,214,102,0.2), rgba(255,160,64,0.1));
+    margin-bottom: 16px;
+  }
+  .hero h1 { margin:0; color: var(--brand-red); font-size: 1.25rem; }
+  .hero p { margin:6px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+  .products { display: grid; gap:12px; }
+  .product {
+    display:flex; gap:12px; align-items:center; padding:10px;
+    border-radius:10px; border:1px solid rgba(0,0,0,0.04); background: #fff;
+    transition: transform 0.1s;
+  }
+  .product:hover { border-color: var(--brand-orange); }
+  .product img {
+    width:90px; height:80px; object-fit:cover;
+    border-radius:8px; border:1px solid #eee;
+  }
+  .product .meta { flex: 1; }
+  .product h3 { margin:0; font-size:16px; color: var(--brand-red); }
+  .product p { margin:4px 0 0; color:var(--muted); font-size:12px; }
+  .product .selects {
+    display:flex; flex-direction: column; align-items:flex-end; gap:6px; min-width: 100px;
+  }
+
+  /* Forms & Buttons */
+  label { display:block; margin-bottom:4px; font-size:13px; color:#444; font-weight: 600; }
+  input, textarea, select {
+    width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; font-size:14px;
+    margin-bottom: 10px; outline-color: var(--brand-orange);
+  }
+  button {
+    padding:10px 16px; border-radius:8px; border:none; font-weight:700; cursor:pointer; transition: 0.2s;
+  }
+  button.primary { background: var(--brand-orange); color:white; width: 100%; }
+  button.ghost { background: white; border:1px solid #ddd; color: var(--text); }
+  button.add-btn { background: var(--brand-orange); color: white; padding: 6px 12px; font-size: 13px; }
+  button:hover { opacity: 0.9; transform: scale(0.98); }
+
+  /* Summary & Sidebar */
+  aside .card { position:sticky; top:90px; }
+  .summary .item { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #eee; font-size: 14px; }
+  .subtotal { display:flex; justify-content:space-between; padding-top:12px; font-weight:800; font-size:18px; color:var(--brand-red); }
+  .owner-controls { display:flex; gap:8px; margin-top:12px; align-items:center; }
+  .badge { background:#b30000; color:white; padding:4px 8px; border-radius:12px; font-size: 11px; font-weight:700; }
+  
+  .upi-alert {
+    background: #fff8e1; color: #d32b00; padding: 12px; border-radius: 8px; border: 1px dashed #ffb74d;
+    font-weight: bold; text-align: center; margin-bottom: 12px; display: none; font-size: 14px;
+  }
+
+  /* Modals */
+  .modal-overlay {
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+    background:rgba(0,0,0,0.6); z-index: 999; padding:20px;
+    backdrop-filter: blur(2px);
+  }
+  .modal-box {
+    background:white; border-radius:10px; width:100%; max-width:500px;
+    padding:20px; position:relative; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  }
+  .owner-panel { max-width: 1000px; }
+  
+  /* Tables */
+  table.data-table { width:100%; border-collapse:collapse; font-size: 13px; text-align: left; }
+  table.data-table th { background: #f4f4f4; }
+  table.data-table th, table.data-table td { padding: 8px; border: 1px solid #eee; }
+  .prod-list-item { display: flex; gap: 10px; align-items: center; border: 1px solid #eee; padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <img class="logo" src="https://img.sanishtech.com/u/680773786fd8b1131cbb70aaef74eb78.png" alt="MPR Snacks Logo" />
+  <div>
+    <div class="title">MPR Snacks</div>
+    <div class="subtitle">Authentic Kovilpatti Taste</div>
+  </div>
+  <div class="contact"><a href="tel:+918675056009">📞 8675056009</a></div>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <div class="hero">
+        <div>
+          <h1>Authentic Kovilpatti Snacks</h1>
+          <p>Direct from factory to your home. Premium Kadalai Mittai & more.</p>
+        </div>
+        <img src="https://img.sanishtech.com/u/680773786fd8b1131cbb70aaef74eb78.png" alt="logo" style="height:60px;border-radius:8px;" />
+      </div>
+      <div class="products" id="productsContainer"></div>
+    </div>
+
+    <div class="card hidden" id="customerDetailsCard">
+      <h3 style="color:var(--brand-red); margin-top:0">Checkout Details</h3>
+      
+      <label>Payment Method</label>
+      <select id="pay_mode" onchange="toggleUpiDisplay(this.value)">
+        <option value="Cash on Delivery">Cash on Delivery</option>
+        <option value="UPI">UPI (GPay/PhonePe)</option>
+      </select>
+      
+      <div id="upiDisplay" class="upi-alert">
+        SCAN & PAY or SEND to UPI ID:<br>
+        <span style="font-size:18px; user-select:all">8675056009</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+         <div><label>Full Name</label><input id="cust_name" type="text" placeholder="Name" /></div>
+         <div><label>Mobile</label><input id="cust_mobile" type="number" placeholder="Mobile No" /></div>
+      </div>
+      <label>Delivery Address</label>
+      <textarea id="cust_address" rows="3" placeholder="Full Address with PIN Code"></textarea>
+      
+      <div style="text-align:right;">
+        <button class="ghost" onclick="clearCart()" style="color: #d32b00; border-color: #ffd0c9; font-size:12px">Clear Cart</button>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card summary">
+      <h3>Current Order</h3>
+      <div id="summaryList" style="min-height:60px" class="muted">Cart is empty</div>
+      <div class="subtotal"><div>Total</div><div id="subtotalAmount">₹ 0</div></div>
+      <div style="margin-top:16px">
+        <button class="btn primary" onclick="placeOrder()">Place Order & Print Bill</button>
+      </div>
+      <div class="owner-controls">
+        <div class="muted" style="font-size:11px">Owner Portal</div>
+        <div class="badge" id="newCount" style="display:none">0</div>
+        <div style="margin-left:auto"><button class="ghost" style="padding:4px 8px; font-size:11px" onclick="openOwnerModal()">Login</button></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div class="modal-overlay" id="ownerModal">
+  <div class="modal-box owner-panel">
+    <div id="loginSection" style="text-align:center; padding: 20px;">
+        <h2>Owner Login</h2>
+        <input id="owner_user" placeholder="Username" style="width:200px; display:block; margin:0 auto 10px auto" />
+        <input id="owner_pass" type="password" placeholder="Password" style="width:200px; display:block; margin:0 auto 10px auto" />
+        <button class="primary" style="width:200px" onclick="ownerLogin()">Login</button>
+        <button class="ghost" style="width:200px; margin-top:10px" onclick="closeOwnerModal()">Cancel</button>
+    </div>
+    <div id="dashboardSection" style="display:none">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid #eee; padding-bottom:10px">
+            <h2 style="margin:0">MPR Admin</h2>
+            <button class="ghost" onclick="logoutOwner()">Logout</button>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:15px">
+            <button class="primary" onclick="switchTab('orders')">Orders</button>
+            <button class="ghost" onclick="switchTab('products')">Products</button>
+        </div>
+        <div id="viewOrders">
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+                <button class="ghost" onclick="renderOrders()">Refresh</button>
+                <button class="ghost" style="color:red" onclick="deleteAllOrders()">Clear History</button>
+            </div>
+            <div style="overflow-x:auto">
+                <table class="data-table" id="ordersTable"><thead><tr><th>ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Action</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+        <div id="viewProducts" style="display:none">
+            <div style="background:#f9f9f9; padding:10px; border-radius:8px; margin-bottom:10px">
+                <h4>Add/Edit Product</h4>
+                <input type="hidden" id="edit_prod_id">
+                <input id="new_prod_name" placeholder="Name">
+                <input id="new_prod_img" placeholder="Image URL">
+                <div style="display:flex;gap:5px"><input id="p_100" placeholder="Price 100g"><input id="p_1000" placeholder="Price 1kg"></div>
+                <button class="primary" onclick="saveProduct()">Save Product</button>
+            </div>
+            <div id="adminProductList"></div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* --- DATA & CONFIG --- */
+const DEFAULT_PRODUCTS = [
+  { id:'p1', name:'Kadalai Mittai', img:'https://img.sanishtech.com/u/f33f812429eb209e474416f9b5214c62.jpg', prices:{100:25, 200:40, 1000:200} },
+  { id:'p2', name:'Koko Mittai',     img:'https://img.sanishtech.com/u/76ff464b1d4088234628a7c64b46d61c.jpg', prices:{100:25, 200:40, 1000:200} },
+  { id:'p3', name:'Ellu Mittai',     img:'https://img.sanishtech.com/u/a00b4ae4b2b453d3430f19b71978c809.jpg', prices:{100:25, 200:40, 1000:200} }
+];
+let PRODUCTS = [];
+let CART = {};
+
+function init(){
+    loadProducts();
+    renderShop();
+    updateSummary();
+    updateNewCount();
+}
+function loadProducts(){
+    const stored = localStorage.getItem('mpr_products');
+    PRODUCTS = stored ? JSON.parse(stored) : DEFAULT_PRODUCTS;
+    if(!stored) localStorage.setItem('mpr_products', JSON.stringify(PRODUCTS));
+}
+
+/* --- SHOP CORE --- */
+function renderShop(){
+    const container = document.getElementById('productsContainer');
+    container.innerHTML = '';
+    PRODUCTS.forEach(prod => {
+        const div = document.createElement('div');
+        div.className = 'product';
+        div.innerHTML = `
+            <img src="${prod.img}" alt="${prod.name}" onerror="this.src='https://via.placeholder.com/100'">
+            <div class="meta">
+                <h3>${prod.name}</h3>
+                <p class="muted">100g: ₹${prod.prices[100]} | 1kg: ₹${prod.prices[1000]}</p>
+            </div>
+            <div class="selects">
+                <select class="size" id="size_${prod.id}">
+                    <option value="0">Select Size</option>
+                    <option value="100">100g - ₹${prod.prices[100]}</option>
+                    <option value="200">200g - ₹${prod.prices[200]}</option>
+                    <option value="1000">1kg - ₹${prod.prices[1000]}</option>
+                </select>
+                <input type="number" class="qty" id="qty_${prod.id}" min="1" value="1" placeholder="Qty">
+                <button class="add-btn" onclick="addToCart('${prod.id}')">Add</button>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function addToCart(pid){
+    const size = parseInt(document.getElementById(`size_${pid}`).value);
+    const qty = parseInt(document.getElementById(`qty_${pid}`).value);
+    if(isNaN(size) || size === 0 || isNaN(qty) || qty < 1) { alert('Please select Size and Quantity'); return; }
+
+    const prod = PRODUCTS.find(p => p.id === pid);
+    const key = `${pid}_${size}`;
+    if(CART[key]) CART[key].qty += qty;
+    else CART[key] = { pid, name: prod.name, size, price: prod.prices[size], qty };
+    
+    document.getElementById(`size_${pid}`).value = "0";
+    document.getElementById(`qty_${pid}`).value = "1";
+    updateSummary();
+}
+
+function updateSummary(){
+    const list = document.getElementById('summaryList');
+    const details = document.getElementById('customerDetailsCard');
+    list.innerHTML = '';
+    let total = 0;
+    const keys = Object.keys(CART);
+    
+    if(keys.length > 0) details.classList.remove('hidden');
+    else details.classList.add('hidden');
+
+    keys.forEach(k => {
+        const i = CART[k];
+        const rowTotal = i.price * i.qty;
+        total += rowTotal;
+        list.innerHTML += `<div class="item"><div>${i.name} (${i.size}g) x ${i.qty}</div><div>₹${rowTotal}</div></div>`;
+    });
+    document.getElementById('subtotalAmount').innerText = '₹ ' + total;
+}
+
+function toggleUpiDisplay(val){
+    document.getElementById('upiDisplay').style.display = (val === 'UPI') ? 'block' : 'none';
+}
+function clearCart(){ CART = {}; updateSummary(); }
+
+/* --- ORDER & AUTO-PRINT LOGIC --- */
+function placeOrder(){
+    if(Object.keys(CART).length === 0) { alert('Cart is empty'); return; }
+    const name = document.getElementById('cust_name').value.trim();
+    const mobile = document.getElementById('cust_mobile').value.trim();
+    const address = document.getElementById('cust_address').value.trim();
+    const pay = document.getElementById('pay_mode').value;
+
+    if(!name || !mobile || !address) { alert('Please enter Name, Mobile and Address'); return; }
+
+    const items = Object.values(CART).map(i => ({...i, total: i.price * i.qty}));
+    const total = items.reduce((s, i) => s + i.total, 0);
+    
+    const order = {
+        id: 'MPR'+Date.now().toString().slice(-6),
+        date: new Date().toLocaleString(),
+        customer: { name, mobile, address },
+        items, total, payment: pay, seen: false
+    };
+
+    // Save
+    const store = JSON.parse(localStorage.getItem('mpr_orders') || '[]');
+    store.push(order);
+    localStorage.setItem('mpr_orders', JSON.stringify(store));
+
+    // Clear UI
+    CART = {}; 
+    document.getElementById('cust_name').value=''; 
+    document.getElementById('cust_mobile').value=''; 
+    document.getElementById('cust_address').value='';
+    updateSummary();
+    updateNewCount();
+
+    // AUTO-PRINT ACTION
+    alert('Order Placed! Printing Bill...');
+    printThermalBill(order);
+}
+
+// Generates a billing machine friendly window and triggers print
+function printThermalBill(order) {
+    const w = window.open('', '', 'width=400,height=600');
+    
+    const isUPI = order.payment === 'UPI';
+    const payStatus = isUPI ? 'UPI (Verify 8675056009)' : 'CASH ON DELIVERY';
+
+    w.document.write(`
+        <html>
+        <head>
+            <title>Print Bill</title>
+            <style>
+                body { font-family: 'Courier New', monospace; font-size: 12px; margin: 0; padding: 10px; width: 100%; color: #000; }
+                .center { text-align: center; }
+                .bold { font-weight: bold; }
+                .line { border-bottom: 1px dashed #000; margin: 5px 0; }
+                table { width: 100%; border-collapse: collapse; }
+                td { vertical-align: top; }
+                .right { text-align: right; }
+            </style>
+        </head>
+        <body>
+            <div class="center">
+                <h2 style="margin:0">MPR SNACKS</h2>
+                <div>Kovilpatti - 628501</div>
+                <div>Ph: 8675056009</div>
+            </div>
+            <div class="line"></div>
+            <div>Order ID: ${order.id}</div>
+            <div>Date: ${order.date}</div>
+            <div>Cust: ${order.customer.name}</div>
+            <div>Mob: ${order.customer.mobile}</div>
+            <div class="line"></div>
+            <table>
+                <tr><td class="bold">Item</td><td class="center bold">Qty</td><td class="right bold">Amt</td></tr>
+                ${order.items.map(i => `
+                    <tr>
+                        <td>${i.name} ${i.size}g</td>
+                        <td class="center">${i.qty}</td>
+                        <td class="right">${i.total}</td>
+                    </tr>
+                `).join('')}
+            </table>
+            <div class="line"></div>
+            <div class="right bold" style="font-size:16px">TOTAL: Rs. ${order.total}</div>
+            <div class="line"></div>
+            <div class="center bold">${payStatus}</div>
+            <br>
+            <div class="center">*** Thank You ***</div>
+        </body>
+        </html>
+    `);
+    
+    w.document.close();
+    w.focus();
+    setTimeout(() => { w.print(); w.close(); }, 500);
+}
+
+/* --- OWNER PORTAL --- */
+function openOwnerModal(){ document.getElementById('ownerModal').style.display='flex'; document.getElementById('loginSection').style.display='block'; document.getElementById('dashboardSection').style.display='none'; }
+function closeOwnerModal(){ document.getElementById('ownerModal').style.display='none'; document.getElementById('owner_user').value=''; document.getElementById('owner_pass').value=''; }
+function ownerLogin(){
+    if(document.getElementById('owner_user').value === 'MPRSNACKS' && document.getElementById('owner_pass').value === 'MPR@26'){
+        document.getElementById('loginSection').style.display='none';
+        document.getElementById('dashboardSection').style.display='block';
+        renderOrders();
+    } else alert('Invalid Credentials');
+}
+function logoutOwner(){ closeOwnerModal(); }
+function switchTab(t){
+    document.getElementById('viewOrders').style.display = t==='orders'?'block':'none';
+    document.getElementById('viewProducts').style.display = t==='products'?'block':'none';
+    if(t==='products') renderAdminProducts();
+}
+function renderOrders(){
+    const list = JSON.parse(localStorage.getItem('mpr_orders')||'[]').reverse();
+    const tbody = document.querySelector('#ordersTable tbody');
+    tbody.innerHTML = '';
+    list.forEach(o => {
+        tbody.innerHTML += `<tr><td>${o.id}</td><td>${o.customer.name}<br>${o.customer.mobile}</td><td>${o.items.length} items</td><td>₹${o.total}</td><td><button class="ghost" onclick='printThermalBill(${JSON.stringify(o)})'>Print</button></td></tr>`;
+    });
+}
+function deleteAllOrders(){ if(confirm('Delete All Order History?')) { localStorage.removeItem('mpr_orders'); renderOrders(); updateNewCount(); } }
+function updateNewCount(){
+    const c = (JSON.parse(localStorage.getItem('mpr_orders')||'[]').filter(o=>!o.seen)).length;
+    document.getElementById('newCount').innerText = c || '0';
+    if(c>0) document.getElementById('newCount').style.display='inline-block';
+}
+
+/* --- ADMIN PRODUCTS --- */
+function renderAdminProducts(){
+    const div = document.getElementById('adminProductList');
+    div.innerHTML = '';
+    PRODUCTS.forEach(p => {
+        div.innerHTML += `<div class="prod-list-item"><img src="${p.img}"><div><b>${p.name}</b><br>₹${p.prices[100]}</div><button class="ghost" onclick="deleteProd('${p.id}')" style="margin-left:auto;color:red">Delete</button></div>`;
+    });
+}
+function saveProduct(){
+    const name = document.getElementById('new_prod_name').value;
+    const p100 = document.getElementById('p_100').value;
+    if(!name || !p100) return alert('Name and Price required');
+    PRODUCTS.push({id:'p'+Date.now(), name, img:document.getElementById('new_prod_img').value, prices:{100:p100, 200:0, 1000: document.getElementById('p_1000').value || 0 }});
+    localStorage.setItem('mpr_products', JSON.stringify(PRODUCTS));
+    renderAdminProducts(); renderShop();
+}
+function deleteProd(id){ PRODUCTS = PRODUCTS.filter(p=>p.id!==id); localStorage.setItem('mpr_products', JSON.stringify(PRODUCTS)); renderAdminProducts(); renderShop(); }
+
+init();
+</script>
+</body>
+</html>
